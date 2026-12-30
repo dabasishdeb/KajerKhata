@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #FFFFFF;
+  --ink: #1B1F2A;
+  --ink-soft: #4A5160;
+  --rule: #D8DEE8;
+  --accent-red: #9F1D20;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-rule: var(--rule);
+  --color-accent-red: var(--accent-red);
+  --font-sans: var(--font-hind-siliguri), system-ui, sans-serif;
+}
+
+html,
+body {
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-hind-siliguri), system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.6;
+  letter-spacing: normal;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-red);
+  outline-offset: 2px;
+}
+
+.khata-margin {
+  border-left: 2px solid var(--accent-red);
+}
+
+.khata-rule {
+  border-bottom: 1px solid var(--rule);
+}

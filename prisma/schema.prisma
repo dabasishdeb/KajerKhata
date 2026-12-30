@@ -1,0 +1,266 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  EMPLOYER
+  WORKER
+  ADMIN
+}
+
+enum CodePurpose {
+  WORKER_ACTIVATION
+  PASSWORD_RECOVERY
+  PIN_RECOVERY
+}
+
+enum KhataStatus {
+  PENDING_LINK
+  ACTIVE
+}
+
+enum RecordStatus {
+  PENDING
+  CONFIRMED
+  DISPUTED
+  REJECTED
+  CANCELLED
+}
+
+enum ConfirmMethod {
+  OWN_DEVICE
+  EMPLOYER_PIN
+}
+
+enum CorrectionTargetType {
+  WORK_DAY
+  PAYMENT
+}
+
+enum CorrectionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model User {
+  id                String        @id @default(cuid())
+  name              String
+  phone             String        @unique
+  passwordHash      String
+  pinHash           String?
+  pinFailedAttempts Int           @default(0)
+  pinLockedUntil    DateTime?
+  role              Role
+  isDemo            Boolean       @default(false)
+  isActive          Boolean       @default(true)
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  sessions              Session[]
+  issuedCodes           OneTimeCode[]       @relation("IssuedCodes")
+  receivedCodes         OneTimeCode[]       @relation("ReceivedCodes")
+  employerKhatas        Khata[]             @relation("EmployerKhatas")
+  workerKhatas          Khata[]             @relation("WorkerKhatas")
+  createdWorkDays       WorkDay[]           @relation("CreatedWorkDays")
+  confirmedWorkDays     WorkDay[]           @relation("ConfirmedWorkDays")
+  createdPayments       Payment[]           @relation("CreatedPayments")
+  confirmedPayments     Payment[]           @relation("ConfirmedPayments")
+  requestedCorrections  CorrectionRequest[] @relation("RequestedCorrections")
+  resolvedCorrections   CorrectionRequest[] @relation("ResolvedCorrections")
+  auditLogs             AuditLog[]
+  createdShareLinks     ShareLink[]         @relation("CreatedShareLinks")
+  revokedShareLinks     ShareLink[]         @relation("RevokedShareLinks")
+
+  @@index([role, isDemo])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model OneTimeCode {
+  id         String      @id @default(cuid())
+  codeHash   String      @unique
+  purpose    CodePurpose
+  userId     String
+  khataId    String?
+  issuedById String
+  expiresAt  DateTime
+  usedAt     DateTime?
+  revokedAt  DateTime?
+  createdAt  DateTime    @default(now())
+
+  user     User   @relation("ReceivedCodes", fields: [userId], references: [id], onDelete: Cascade)
+  issuedBy User   @relation("IssuedCodes", fields: [issuedById], references: [id], onDelete: Restrict)
+  khata    Khata? @relation(fields: [khataId], references: [id], onDelete: Cascade)
+
+  @@index([userId, purpose])
+  @@index([khataId])
+}
+
+model Khata {
+  id             String      @id @default(cuid())
+  employerId     String
+  workerId       String
+  dailyRatePaisa Int
+  status         KhataStatus @default(ACTIVE)
+  isDemo         Boolean     @default(false)
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  employer           User                @relation("EmployerKhatas", fields: [employerId], references: [id], onDelete: Restrict)
+  worker             User                @relation("WorkerKhatas", fields: [workerId], references: [id], onDelete: Restrict)
+  oneTimeCodes       OneTimeCode[]
+  workDays           WorkDay[]
+  payments           Payment[]
+  correctionRequests CorrectionRequest[]
+  auditLogs          AuditLog[]
+  shareLinks         ShareLink[]
+
+  @@unique([employerId, workerId])
+  @@index([employerId])
+  @@index([workerId])
+  @@index([isDemo])
+}
+
+model WorkDay {
+  id                String         @id @default(cuid())
+  khataId           String
+  workDate          DateTime       @db.Date
+  amountPaisa       Int
+  note              String?
+  status            RecordStatus   @default(PENDING)
+  createdById       String
+  confirmedById     String?
+  confirmMethod     ConfirmMethod?
+  confirmedAt       DateTime?
+  disputeReason     String?
+  originalWorkDayId String?
+  isCorrection      Boolean        @default(false)
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  khata       Khata     @relation(fields: [khataId], references: [id], onDelete: Restrict)
+  createdBy   User      @relation("CreatedWorkDays", fields: [createdById], references: [id], onDelete: Restrict)
+  confirmedBy User?     @relation("ConfirmedWorkDays", fields: [confirmedById], references: [id], onDelete: Restrict)
+  original    WorkDay?  @relation("WorkDayCorrections", fields: [originalWorkDayId], references: [id], onDelete: Restrict)
+  corrections WorkDay[] @relation("WorkDayCorrections")
+
+  @@index([khataId, workDate])
+  @@index([khataId, status])
+  @@index([originalWorkDayId])
+}
+
+model Payment {
+  id                String         @id @default(cuid())
+  khataId           String
+  paymentDate       DateTime       @db.Date
+  amountPaisa       Int
+  note              String?
+  status            RecordStatus   @default(PENDING)
+  createdById       String
+  confirmedById     String?
+  confirmMethod     ConfirmMethod?
+  confirmedAt       DateTime?
+  disputeReason     String?
+  originalPaymentId String?
+  isCorrection      Boolean        @default(false)
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  khata       Khata     @relation(fields: [khataId], references: [id], onDelete: Restrict)
+  createdBy   User      @relation("CreatedPayments", fields: [createdById], references: [id], onDelete: Restrict)
+  confirmedBy User?     @relation("ConfirmedPayments", fields: [confirmedById], references: [id], onDelete: Restrict)
+  original    Payment?  @relation("PaymentCorrections", fields: [originalPaymentId], references: [id], onDelete: Restrict)
+  corrections Payment[] @relation("PaymentCorrections")
+
+  @@index([khataId, paymentDate])
+  @@index([khataId, status])
+  @@index([originalPaymentId])
+}
+
+model CorrectionRequest {
+  id                  String               @id @default(cuid())
+  khataId             String
+  targetType          CorrectionTargetType
+  targetId            String
+  requestedById       String
+  proposedAmountPaisa Int
+  reason              String
+  status              CorrectionStatus     @default(PENDING)
+  resolvedById        String?
+  resolutionNote      String?
+  createdRecordId     String?
+  createdAt           DateTime             @default(now())
+  resolvedAt          DateTime?
+
+  khata       Khata @relation(fields: [khataId], references: [id], onDelete: Restrict)
+  requestedBy User  @relation("RequestedCorrections", fields: [requestedById], references: [id], onDelete: Restrict)
+  resolvedBy  User? @relation("ResolvedCorrections", fields: [resolvedById], references: [id], onDelete: Restrict)
+
+  @@index([khataId, status])
+  @@index([targetType, targetId])
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  khataId     String?
+  actorId     String
+  action      String
+  entityType  String
+  entityId    String
+  payloadJson String
+  prevHash    String?
+  entryHash   String
+  createdAt   DateTime @default(now())
+
+  khata Khata? @relation(fields: [khataId], references: [id], onDelete: Restrict)
+  actor User   @relation(fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@unique([khataId, prevHash])
+  @@index([khataId, createdAt])
+  @@index([actorId])
+  @@index([createdAt])
+}
+
+model ShareLink {
+  id          String    @id @default(cuid())
+  khataId     String
+  tokenHash   String    @unique
+  createdById String
+  expiresAt   DateTime
+  revokedAt   DateTime?
+  revokedById String?
+  createdAt   DateTime  @default(now())
+
+  khata     Khata @relation(fields: [khataId], references: [id], onDelete: Restrict)
+  createdBy User  @relation("CreatedShareLinks", fields: [createdById], references: [id], onDelete: Restrict)
+  revokedBy User? @relation("RevokedShareLinks", fields: [revokedById], references: [id], onDelete: Restrict)
+
+  @@index([khataId])
+  @@index([expiresAt])
+}
+
+model RateLimitBucket {
+  key         String   @id
+  count       Int      @default(1)
+  windowStart DateTime @default(now())
+  expiresAt   DateTime
+
+  @@index([expiresAt])
+}

@@ -1,0 +1,17 @@
+# AI Usage Log
+
+This file records AI assistance and team contributions for each phase.
+
+## Phase 0: Plan
+- **AI tool:** Google Antigravity (Gemini Helium)
+- **What AI produced:** Drafted `PLAN.md` from project rules (Prisma schema draft, permission table, control table, rule-to-phase mapping, test list, phase order).
+- **What the team did:** Chose the `Hind Siliguri` Bangla font and approved the plan.
+
+## Phase 1: Setup and First Deploy
+- **AI tool:** Google Antigravity (Gemini Helium)
+- **What AI produced:** Scaffolded Next.js project, added Prisma schema and initial migration SQL, `.env.example`, `scripts/check-real.mjs`, design tokens and `Hind Siliguri` font setup, landing page, `/docs`, and `README.md`.
+- **What the team did:** (To be filled in by the team — e.g., Neon/Vercel setup, `.env` configuration, final deployment.)
+
+## Earlier Planning
+- **AI tool:** Claude
+- **What AI produced:** Problem analysis, idea refinement, and phase prompts.
