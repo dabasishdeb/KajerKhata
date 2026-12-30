@@ -24,13 +24,33 @@ export default function DocsPage() {
       </section>
 
       <section className="khata-rule py-5">
-        <h2 className="text-lg font-semibold text-ink">এখন পর্যন্ত যা তৈরি হয়েছে (Phase 1)</h2>
+        <h2 className="text-lg font-semibold text-ink">এখন পর্যন্ত যা তৈরি হয়েছে (Phase 1 ও Phase 2)</h2>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-ink">
           <li>Next.js (App Router, TypeScript strict, Tailwind CSS) প্রকল্প কাঠামো</li>
-          <li>PostgreSQL (Neon) ও Prisma সম্পূর্ণ ডেটাবেস স্কিমা</li>
+          <li>PostgreSQL (Neon) ও Prisma সম্পূর্ণ ডেটাবেস স্কিমা ও প্রথম মাইগ্রেশন</li>
           <li>ডিজাইন টোকেন ও Hind Siliguri বাংলা ফন্ট</li>
-          <li><code>npm run check:real</code> যাচাইকরণ স্ক্রিপ্ট</li>
-          <li>মূল পাতা ও ডেটাবেস সংযোগ যাচাই</li>
+          <li>মালিক রেজিস্ট্রেশন, লগইন, লগআউট ও PostgreSQL-ভিত্তিক সেশন</li>
+          <li>শ্রমিক অ্যাক্টিভেশন কোড দিয়ে পাসওয়ার্ড ও PIN সেট এবং পরিবর্তন (ডেমো অ্যাকাউন্টে নিষিদ্ধ)</li>
+          <li>রোল-ভিত্তিক রাউট সুরক্ষা (`/employer`, `/worker`, `/admin`, `/settings`)</li>
+          <li>PostgreSQL-ভিত্তিক রেট লিমিটিং ও CLI অ্যাডমিন তৈরির কমান্ড (`npm run admin:create`)</li>
+          <li>ডেমো অ্যাকাউন্ট seed ও reset স্ক্রিপ্ট (`npm run demo:seed`, `npm run demo:reset`)</li>
+        </ul>
+      </section>
+
+      <section className="khata-rule py-5">
+        <h2 className="text-lg font-semibold text-ink">ডেমো লগইন তথ্য (সিন্থেটিক ডেটা)</h2>
+        <p className="mt-1 text-sm text-ink-soft">
+          নিচের সব ডেমো অ্যাকাউন্টের পাসওয়ার্ড: <code>DemoUser#2026</code> (শ্রমিকদের PIN: <code>2468</code>)।
+          ডেমো অ্যাকাউন্টের পাসওয়ার্ড বা PIN পরিবর্তন করা যায় না এবং ডেমো অ্যাডমিন শুধু ডেমো ডেটা দেখেন।
+        </p>
+        <ul className="mt-3 space-y-1 text-sm text-ink">
+          <li>অ্যাডমিন: <code>01700000001</code></li>
+          <li>মালিক ১ (রহিম কনস্ট্রাকশন): <code>01700000002</code></li>
+          <li>মালিক ২ (করিম এন্টারপ্রাইজ): <code>01700000003</code></li>
+          <li>শ্রমিক ১ (সোহেল মিয়া): <code>01700000011</code></li>
+          <li>শ্রমিক ২ (জামাল হোসেন): <code>01700000012</code></li>
+          <li>শ্রমিক ৩ (নাসিমা বেগম): <code>01700000013</code></li>
+          <li>শ্রমিক ৪ (রফিকুল ইসলাম): <code>01700000014</code></li>
         </ul>
       </section>
 

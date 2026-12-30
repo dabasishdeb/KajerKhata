@@ -10,7 +10,12 @@ This file records AI assistance and team contributions for each phase.
 ## Phase 1: Setup and First Deploy
 - **AI tool:** Google Antigravity (Gemini Helium)
 - **What AI produced:** Scaffolded Next.js project, added Prisma schema and initial migration SQL, `.env.example`, `scripts/check-real.mjs`, design tokens and `Hind Siliguri` font setup, landing page, `/docs`, and `README.md`.
-- **What the team did:** (To be filled in by the team — e.g., Neon/Vercel setup, `.env` configuration, final deployment.)
+- **What the team did:** Set up Neon PostgreSQL, created the GitHub repository, and approved pushing Phase 1.
+
+## Phase 2: Auth and Roles
+- **AI tool:** Google Antigravity (Gemini Helium)
+- **What AI produced:** Built `src/lib/{digits,errors,crypto,rate-limit,validation,auth,session-cookie,demo}.ts`, server actions (`src/app/actions/auth.ts`), UI pages (`/login`, `/register`, `/activate`, `/settings`, `/employer`, `/worker`, `/admin`), CLI scripts (`create-admin.ts`, `seed-demo.ts`, `reset-demo.ts`), and Vitest permission/auth tests.
+- **What the team did:** (To be filled in by the team.)
 
 ## Earlier Planning
 - **AI tool:** Claude
