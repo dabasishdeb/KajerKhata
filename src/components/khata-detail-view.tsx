@@ -9,6 +9,11 @@ import {
   UpdateDailyRateForm,
   WorkerPinConfirmForm,
 } from "@/components/khata-forms";
+import {
+  DisputeForm,
+  RequestCorrectionForm,
+  WorkerPinDisputeForm,
+} from "@/components/phase4-forms";
 import { MonthGrid, type MonthDayCellData } from "@/components/month-grid";
 import { SessionBar } from "@/components/session-bar";
 import { TwoMarks } from "@/components/two-marks";
@@ -205,6 +210,14 @@ export async function KhataDetailView({
             ? `মোবাইল: ${toBanglaDigits(khata.worker.phone)} · দৈনিক মজুরি: ${formatTakaAbs(khata.dailyRatePaisa)}`
             : `দৈনিক মজুরি: ${formatTakaAbs(khata.dailyRatePaisa)}`}
         </p>
+        <div className="mt-3">
+          <Link
+            href={`/khatas/${khata.id}/statement`}
+            className="inline-flex min-h-[48px] items-center border border-ink-soft px-4 text-sm font-medium text-ink hover:border-ink"
+          >
+            প্রিন্টযোগ্য বিবরণী দেখুন
+          </Link>
+        </div>
       </div>
 
       {/* Balance summary */}
@@ -348,6 +361,11 @@ export async function KhataDetailView({
                     </p>
                   </div>
                   {wd.note && <p className="text-sm text-ink">{wd.note}</p>}
+                  {wd.disputeReason && (
+                    <p className="border-l-2 border-accent-red pl-2 text-xs font-medium text-accent-red">
+                      আপত্তির কারণ: {wd.disputeReason}
+                    </p>
+                  )}
                   <p className="text-xs text-ink-soft">
                     অবস্থা: {STATUS_TEXT[wd.status]} · লিখেছেন: {wd.createdBy.name}
                     {wd.confirmMethod ? ` · মাধ্যম: ${METHOD_TEXT[wd.confirmMethod]}` : ""}
@@ -355,8 +373,13 @@ export async function KhataDetailView({
                   <TwoMarks employer={marks.employer} worker={marks.worker} />
 
                   {isPending && !isCreator && (
-                    <div className="pt-2">
+                    <div className="space-y-2 pt-2">
                       <RecordConfirmButton
+                        khataId={khata.id}
+                        recordType="WORK_DAY"
+                        recordId={wd.id}
+                      />
+                      <DisputeForm
                         khataId={khata.id}
                         recordType="WORK_DAY"
                         recordId={wd.id}
@@ -367,11 +390,18 @@ export async function KhataDetailView({
                   {isPending && isCreator && (
                     <div className="space-y-2 pt-2">
                       {isEmployer && workerActivated && !workerPinLocked && (
-                        <WorkerPinConfirmForm
-                          khataId={khata.id}
-                          recordType="WORK_DAY"
-                          recordId={wd.id}
-                        />
+                        <>
+                          <WorkerPinConfirmForm
+                            khataId={khata.id}
+                            recordType="WORK_DAY"
+                            recordId={wd.id}
+                          />
+                          <WorkerPinDisputeForm
+                            khataId={khata.id}
+                            recordType="WORK_DAY"
+                            recordId={wd.id}
+                          />
+                        </>
                       )}
                       {isEmployer && workerPinLocked && (
                         <p className="text-xs font-medium text-accent-red">
@@ -382,6 +412,17 @@ export async function KhataDetailView({
                         khataId={khata.id}
                         recordType="WORK_DAY"
                         recordId={wd.id}
+                      />
+                    </div>
+                  )}
+
+                  {wd.status === "CONFIRMED" && !wd.isCorrection && (
+                    <div className="pt-2">
+                      <RequestCorrectionForm
+                        khataId={khata.id}
+                        targetType="WORK_DAY"
+                        targetId={wd.id}
+                        originalAmountTaka={String(Math.round(wd.amountPaisa / 100))}
                       />
                     </div>
                   )}
@@ -421,6 +462,11 @@ export async function KhataDetailView({
                     </p>
                   </div>
                   {pay.note && <p className="text-sm text-ink">{pay.note}</p>}
+                  {pay.disputeReason && (
+                    <p className="border-l-2 border-accent-red pl-2 text-xs font-medium text-accent-red">
+                      আপত্তির কারণ: {pay.disputeReason}
+                    </p>
+                  )}
                   <p className="text-xs text-ink-soft">
                     অবস্থা: {STATUS_TEXT[pay.status]} · লিখেছেন: {pay.createdBy.name}
                     {pay.confirmMethod ? ` · মাধ্যম: ${METHOD_TEXT[pay.confirmMethod]}` : ""}
@@ -428,8 +474,13 @@ export async function KhataDetailView({
                   <TwoMarks employer={marks.employer} worker={marks.worker} />
 
                   {isPending && !isCreator && (
-                    <div className="pt-2">
+                    <div className="space-y-2 pt-2">
                       <RecordConfirmButton
+                        khataId={khata.id}
+                        recordType="PAYMENT"
+                        recordId={pay.id}
+                      />
+                      <DisputeForm
                         khataId={khata.id}
                         recordType="PAYMENT"
                         recordId={pay.id}
@@ -440,11 +491,18 @@ export async function KhataDetailView({
                   {isPending && isCreator && (
                     <div className="space-y-2 pt-2">
                       {isEmployer && workerActivated && !workerPinLocked && (
-                        <WorkerPinConfirmForm
-                          khataId={khata.id}
-                          recordType="PAYMENT"
-                          recordId={pay.id}
-                        />
+                        <>
+                          <WorkerPinConfirmForm
+                            khataId={khata.id}
+                            recordType="PAYMENT"
+                            recordId={pay.id}
+                          />
+                          <WorkerPinDisputeForm
+                            khataId={khata.id}
+                            recordType="PAYMENT"
+                            recordId={pay.id}
+                          />
+                        </>
                       )}
                       {isEmployer && workerPinLocked && (
                         <p className="text-xs font-medium text-accent-red">
@@ -455,6 +513,17 @@ export async function KhataDetailView({
                         khataId={khata.id}
                         recordType="PAYMENT"
                         recordId={pay.id}
+                      />
+                    </div>
+                  )}
+
+                  {pay.status === "CONFIRMED" && !pay.isCorrection && (
+                    <div className="pt-2">
+                      <RequestCorrectionForm
+                        khataId={khata.id}
+                        targetType="PAYMENT"
+                        targetId={pay.id}
+                        originalAmountTaka={String(Math.round(pay.amountPaisa / 100))}
                       />
                     </div>
                   )}

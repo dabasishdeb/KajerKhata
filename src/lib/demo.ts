@@ -2,6 +2,7 @@ import type { PrismaClient, Role } from "@prisma/client";
 import type { SessionUser } from "./auth";
 import { computeAuditHash, hashPassword, hashPin } from "./crypto";
 import { cancelRecord, confirmRecord, createPayment, createWorkDay } from "./khata";
+import { disputeRecord, requestCorrection } from "./phase4";
 
 export const DEMO_PASSWORD = "DemoUser#2026";
 export const DEMO_WORKER_PIN = "2468";
@@ -221,6 +222,58 @@ export async function seedDemoAccounts(db: PrismaClient, now = new Date()): Prom
       w1Actor,
       { khataId: k1.id, recordType: "PAYMENT", recordId: p1.id },
       step(11),
+    );
+  }
+
+  // Seed 1 disputed record + 1 pending correction request on khata 2 (k2) so admin sees real queues
+  const k2 = khatas[1];
+  const existingK2WorkDays = await db.workDay.count({ where: { khataId: k2.id } });
+  if (existingK2WorkDays === 0) {
+    const emp1Actor = asDemoSession(emp1);
+    const w2Actor = asDemoSession(w2);
+    const step = (mins: number) => new Date(now.getTime() + mins * 60_000);
+
+    const k2d1 = await createWorkDay(
+      db,
+      emp1Actor,
+      { khataId: k2.id, workDate: "2026-12-26", note: "দেয়াল গাঁথুনি" },
+      step(1),
+    );
+    await confirmRecord(
+      db,
+      w2Actor,
+      { khataId: k2.id, recordType: "WORK_DAY", recordId: k2d1.id },
+      step(2),
+    );
+    await requestCorrection(
+      db,
+      emp1Actor,
+      {
+        khataId: k2.id,
+        targetType: "WORK_DAY",
+        targetId: k2d1.id,
+        proposedAmount: "300",
+        reason: "অর্ধেক দিন কাজ হয়েছে (ডেমো অনুরোধ)",
+      },
+      step(3),
+    );
+
+    const k2d2 = await createWorkDay(
+      db,
+      emp1Actor,
+      { khataId: k2.id, workDate: "2026-12-27", note: "রড বাঁধাই (ডেমো আপত্তি)" },
+      step(4),
+    );
+    await disputeRecord(
+      db,
+      w2Actor,
+      {
+        khataId: k2.id,
+        recordType: "WORK_DAY",
+        recordId: k2d2.id,
+        reason: "এই তারিখে অন্য সাইটে কাজ ছিল (ডেমো)",
+      },
+      step(5),
     );
   }
 }

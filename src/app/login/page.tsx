@@ -47,6 +47,12 @@ export default function LoginPage() {
         >
           শ্রমিক অ্যাক্টিভেশন কোড দিয়ে চালু করুন
         </Link>
+        <Link
+          href="/recover"
+          className="inline-flex min-h-[48px] items-center text-sm text-accent-red underline underline-offset-4"
+        >
+          পাসওয়ার্ড বা PIN ভুলে গেছেন? রিকভারি কোড ব্যবহার করুন
+        </Link>
       </nav>
     </main>
   );

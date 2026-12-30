@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { respondKhataLinkAction } from "@/app/actions/khata";
 import { RecordConfirmButton } from "@/components/khata-forms";
+import { DisputeForm } from "@/components/phase4-forms";
 import { SessionBar } from "@/components/session-bar";
 import { TwoMarks } from "@/components/two-marks";
 import { prisma } from "@/lib/db";
@@ -200,6 +201,11 @@ async function WorkerContent() {
                       recordType={item.recordType}
                       recordId={item.recordId}
                       label="ঠিক আছে, নিশ্চিত করুন"
+                    />
+                    <DisputeForm
+                      khataId={item.khataId}
+                      recordType={item.recordType}
+                      recordId={item.recordId}
                     />
                   </div>
                 </li>

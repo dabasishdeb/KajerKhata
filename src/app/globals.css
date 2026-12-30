@@ -39,3 +39,23 @@ body {
 .khata-rule {
   border-bottom: 1px solid var(--rule);
 }
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-size: 13px;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .khata-margin {
+    border-left: 2px solid #9F1D20 !important;
+  }
+
+  @page {
+    margin: 14mm;
+  }
+}

@@ -20,6 +20,11 @@ This file records AI assistance and team contributions for each phase.
 ## Phase 3: Core Ledger
 - **AI tool:** Google Antigravity (Gemini Helium)
 - **What AI produced:** Built `src/lib/{format,ledger-math,audit-chain,khata}.ts`, partial unique index migration for `WorkDay`, server actions (`src/app/actions/khata.ts`), two-mark stamp components (`src/components/two-marks.tsx`), month হাজিরা grid (`src/components/month-grid.tsx`), ledger forms (`src/components/khata-forms.tsx`), shared khata detail view, worker home, employer dashboard, and unit/DB tests including the worked balance example.
+- **What the team did:** Approved continuing build work.
+
+## Phase 4: Disputes, Admin, Corrections, Recovery & Statement
+- **AI tool:** Google Antigravity (Gemini Helium)
+- **What AI produced:** Built `src/lib/phase4.ts`, `src/app/actions/phase4.ts`, `src/components/phase4-forms.tsx`, dispute & PIN dispute controls, correction request & approval workflow, admin resolution page (`/admin`), paginated audit log (`/admin/audit`), recovery redemption page (`/recover`), printable Bangla statement (`/khatas/[id]/statement`) with `@media print` styles, demo dispute/correction seeding, and unit tests.
 - **What the team did:** (To be filled in by the team.)
 
 ## Earlier Planning
