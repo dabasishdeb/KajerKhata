@@ -37,6 +37,11 @@ This file records AI assistance and team contributions for each phase.
 - **What AI produced:** Finalized `/docs` and `README.md` with SDG 8.8 context, setup steps, demo logins & walkthrough, library versions, AI disclosure, and limitations.
 - **What the team did:** (To be filled in by the team.)
 
+## Phase 6 & 8: Security Audit, Fixes & Verification
+- **AI tool:** Google Antigravity (Gemini Helium)
+- **What AI produced:** Fixed SSR origin spoofing/hydration in `createShareLinkAction`, added rate limits to `addWorkerOrLink`, `reissueActivationCode`, and `createShareLink`, added `deltaPaisa` chain verification on approved corrections, filtered dashboard queries to `CONFIRMED`/`PENDING`, added HSTS + CSP security headers in `next.config.ts` and `overflow-x: clip` in `globals.css`. Verified all 7 demo logins, worked balance totals, hash chains, security headers, and protected redirects against live Neon DB and local production server.
+- **What the team did:** (To be filled in by the team.)
+
 ## Earlier Planning
 - **AI tool:** Claude
 - **What AI produced:** Problem analysis, idea refinement, and phase prompts.

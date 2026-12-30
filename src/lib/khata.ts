@@ -143,6 +143,13 @@ export async function addWorkerOrLink(
 }> {
   assertRole(actor, ["EMPLOYER"]);
 
+  await consumeRateLimit(db, {
+    key: `addworker:${actor.id}`,
+    maxAttempts: 30,
+    windowMs: RATE_WINDOW_MS,
+    now,
+  });
+
   const parsed = addWorkerSchema.safeParse(rawInput);
   if (!parsed.success) {
     throw new AppError(
@@ -287,6 +294,14 @@ export async function reissueActivationCode(
   now: Date,
 ): Promise<{ activationCode: string }> {
   assertRole(actor, ["EMPLOYER"]);
+
+  await consumeRateLimit(db, {
+    key: `reissue:${actor.id}`,
+    maxAttempts: 20,
+    windowMs: RATE_WINDOW_MS,
+    now,
+  });
+
   const khata = await getAuthorizedKhata(db, actor, khataId, { requiredRole: "EMPLOYER" });
 
   if (khata.worker.isDemo) {

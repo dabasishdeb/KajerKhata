@@ -133,14 +133,16 @@ export function verifyKhataIntegrityFromRows(params: {
       typeof payload.createdRecordId === "string" &&
       typeof payload.targetType === "string"
     ) {
+      const expectedAmount =
+        typeof payload.deltaPaisa === "number" ? payload.deltaPaisa : Number.NaN;
       if (payload.targetType === "WORK_DAY") {
         wdExpected.set(payload.createdRecordId, {
-          amountPaisa: Number.NaN, // checked via presence + status CONFIRMED
+          amountPaisa: expectedAmount,
           status: "CONFIRMED",
         });
       } else if (payload.targetType === "PAYMENT") {
         payExpected.set(payload.createdRecordId, {
-          amountPaisa: Number.NaN,
+          amountPaisa: expectedAmount,
           status: "CONFIRMED",
         });
       }
@@ -165,7 +167,7 @@ export function verifyKhataIntegrityFromRows(params: {
         reason: "একটি হাজিরা রেকর্ডের অবস্থা অডিট লগের সাথে মিলছে না।",
       };
     }
-    if (!wd.isCorrection && !Number.isNaN(exp.amountPaisa) && wd.amountPaisa !== exp.amountPaisa) {
+    if (!Number.isNaN(exp.amountPaisa) && wd.amountPaisa !== exp.amountPaisa) {
       return {
         valid: false,
         latestCode,
@@ -193,7 +195,7 @@ export function verifyKhataIntegrityFromRows(params: {
         reason: "একটি পরিশোধ রেকর্ডের অবস্থা অডিট লগের সাথে মিলছে না।",
       };
     }
-    if (!pay.isCorrection && !Number.isNaN(exp.amountPaisa) && pay.amountPaisa !== exp.amountPaisa) {
+    if (!Number.isNaN(exp.amountPaisa) && pay.amountPaisa !== exp.amountPaisa) {
       return {
         valid: false,
         latestCode,
@@ -258,6 +260,14 @@ export async function createShareLink(
   now: Date,
 ): Promise<{ id: string; token: string; expiresAt: Date }> {
   assertRole(actor, ["EMPLOYER", "WORKER"]);
+
+  await consumeRateLimit(db, {
+    key: `sharecreate:${actor.id}`,
+    maxAttempts: 20,
+    windowMs: RATE_WINDOW_MS,
+    now,
+  });
+
   const khata = await getAuthorizedKhata(db, actor, khataId);
 
   const token = generateShareToken();

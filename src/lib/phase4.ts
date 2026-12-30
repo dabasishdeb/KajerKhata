@@ -508,6 +508,7 @@ export async function resolveCorrectionRequest(
 
   return db.$transaction(async (tx) => {
     let createdRecordId: string | null = null;
+    let recordedDeltaPaisa: number | null = null;
 
     if (decision === "APPROVED") {
       if (req.targetType === "WORK_DAY") {
@@ -518,6 +519,7 @@ export async function resolveCorrectionRequest(
           throw new AppError("CONFLICT", "মূল হাজিরা রেকর্ডটি নিশ্চিত অবস্থায় নেই।", 409);
         }
         const deltaPaisa = computeCorrectionDeltaPaisa(orig.amountPaisa, req.proposedAmountPaisa);
+        recordedDeltaPaisa = deltaPaisa;
         const corr = await tx.workDay.create({
           data: {
             khataId: req.khataId,
@@ -543,6 +545,7 @@ export async function resolveCorrectionRequest(
           throw new AppError("CONFLICT", "মূল পরিশোধ রেকর্ডটি নিশ্চিত অবস্থায় নেই।", 409);
         }
         const deltaPaisa = computeCorrectionDeltaPaisa(orig.amountPaisa, req.proposedAmountPaisa);
+        recordedDeltaPaisa = deltaPaisa;
         const corr = await tx.payment.create({
           data: {
             khataId: req.khataId,
@@ -588,6 +591,7 @@ export async function resolveCorrectionRequest(
         targetType: req.targetType,
         targetId: req.targetId,
         proposedAmountPaisa: req.proposedAmountPaisa,
+        deltaPaisa: recordedDeltaPaisa,
         createdRecordId,
         resolutionNote,
       },

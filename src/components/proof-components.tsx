@@ -21,9 +21,6 @@ export function CreateShareLinkForm({ khataId }: { khataId: string }) {
   const [state, action, pending] = useActionState(createShareLinkAction, initialState);
   const [copied, setCopied] = useState(false);
 
-  const origin =
-    typeof window !== "undefined" ? window.location.origin : "https://kajerkhata.vercel.app";
-
   async function handleCopy(url: string) {
     try {
       await navigator.clipboard.writeText(url);
@@ -37,7 +34,6 @@ export function CreateShareLinkForm({ khataId }: { khataId: string }) {
     <div className="space-y-4">
       <form action={action} className="space-y-3">
         <input type="hidden" name="khataId" value={khataId} />
-        <input type="hidden" name="origin" value={origin} />
         <button type="submit" disabled={pending} className={primaryButtonClass}>
           {pending ? "তৈরি হচ্ছে..." : "নতুন শেয়ার লিংক ও QR তৈরি করুন"}
         </button>

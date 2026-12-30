@@ -21,6 +21,7 @@ async function WorkerContent() {
     include: {
       employer: { select: { id: true, name: true } },
       workDays: {
+        where: { status: { in: ["CONFIRMED", "PENDING"] } },
         select: {
           id: true,
           workDate: true,
@@ -33,6 +34,7 @@ async function WorkerContent() {
         orderBy: { workDate: "desc" },
       },
       payments: {
+        where: { status: { in: ["CONFIRMED", "PENDING"] } },
         select: {
           id: true,
           paymentDate: true,

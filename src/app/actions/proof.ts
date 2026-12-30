@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { prisma } from "@/lib/db";
 import { AppError } from "@/lib/errors";
 import { checkPrintedCodeOnShare, createShareLink, revokeShareLink } from "@/lib/proof";
@@ -28,11 +29,11 @@ export async function createShareLinkAction(
     const khataId = String(formData.get("khataId") ?? "");
 
     const { token } = await createShareLink(prisma, user, khataId, new Date());
-    const origin = String(formData.get("origin") ?? "").replace(/\/+$/, "");
-    const safeOrigin =
-      origin.startsWith("https://") || origin.startsWith("http://localhost")
-        ? origin
-        : "https://kajerkhata.vercel.app";
+    const h = await headers();
+    const host = h.get("x-forwarded-host") ?? h.get("host") ?? "kajerkhata.vercel.app";
+    const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
+    const safeProto = proto === "http" && host.startsWith("localhost") ? "http" : "https";
+    const safeOrigin = `${safeProto}://${host.replace(/[^a-zA-Z0-9.\-:]/g, "")}`;
     const shareUrl = `${safeOrigin}/s/${token}`;
 
     const QRCode = (await import("qrcode")).default;

@@ -19,9 +19,11 @@ async function EmployerContent() {
         select: { name: true },
       },
       workDays: {
+        where: { status: { in: ["CONFIRMED", "PENDING"] } },
         select: { amountPaisa: true, status: true, isCorrection: true },
       },
       payments: {
+        where: { status: { in: ["CONFIRMED", "PENDING"] } },
         select: { amountPaisa: true, status: true, isCorrection: true },
       },
     },
