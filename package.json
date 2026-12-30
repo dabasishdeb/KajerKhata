@@ -9,8 +9,8 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "check:real": "node scripts/check-real.mjs",
-    "test": "vitest run tests/auth.unit.test.ts tests/khata.unit.test.ts tests/phase4.unit.test.ts",
-    "test:db": "vitest run tests/auth.db.test.ts tests/khata.db.test.ts",
+    "test": "vitest run tests/auth.unit.test.ts tests/khata.unit.test.ts tests/phase4.unit.test.ts tests/proof.unit.test.ts",
+    "test:db": "vitest run tests/auth.db.test.ts tests/khata.db.test.ts tests/proof.db.test.ts",
     "admin:create": "tsx scripts/create-admin.ts",
     "demo:seed": "tsx scripts/seed-demo.ts",
     "demo:reset": "tsx scripts/reset-demo.ts"
@@ -19,6 +19,7 @@
     "@prisma/client": "6.19.0",
     "bcryptjs": "3.0.2",
     "next": "16.5.3",
+    "qrcode": "1.5.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "zod": "3.24.2"
@@ -27,6 +28,7 @@
     "@tailwindcss/turbopack": "4.3.3",
     "@types/bcryptjs": "3.0.0",
     "@types/node": "^20",
+    "@types/qrcode": "1.5.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",

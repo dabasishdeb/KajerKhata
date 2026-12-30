@@ -12,6 +12,7 @@ import {
   formatTakaAbs,
 } from "@/lib/format";
 import { getKhataTotals, getTwoMarks } from "@/lib/khata";
+import { PROOF_LIMITATION_TEXT, verifyKhataChain } from "@/lib/proof";
 import { requirePageUser } from "@/lib/session-cookie";
 
 const STATUS_TEXT = {
@@ -45,7 +46,7 @@ async function StatementContent({ params }: { params: Promise<{ id: string }> })
     notFound();
   }
 
-  const [totals, workDays, payments] = await Promise.all([
+  const [totals, workDays, payments, chainCheck] = await Promise.all([
     getKhataTotals(prisma, khata.id),
     prisma.workDay.findMany({
       where: { khataId: khata.id },
@@ -55,6 +56,7 @@ async function StatementContent({ params }: { params: Promise<{ id: string }> })
       where: { khataId: khata.id },
       orderBy: [{ paymentDate: "asc" }, { createdAt: "asc" }],
     }),
+    verifyKhataChain(prisma, khata.id),
   ]);
 
   const backHref =
@@ -185,8 +187,22 @@ async function StatementContent({ params }: { params: Promise<{ id: string }> })
         )}
       </section>
 
-      <footer className="py-4 text-xs text-ink-soft">
-        সীমাবদ্ধতা: SMS যাচাইকরণ ছাড়া মোবাইল নম্বরের মালিকানা প্রমাণ করা যায় না। এটি কোনো আইনি দলিল নয়।
+      <footer className="space-y-2 py-4 text-xs text-ink-soft">
+        <p className="font-medium text-ink">
+          চেইন যাচাই:{" "}
+          {chainCheck.valid
+            ? "সব রেকর্ড ও অডিট চেইন ঠিক আছে"
+            : `সতর্কতা — ${chainCheck.reason ?? "অমিল পাওয়া গেছে"}`}
+        </p>
+        {chainCheck.latestCode && (
+          <p className="break-all font-mono text-[11px] text-ink">
+            সর্বশেষ চেইন কোড: {chainCheck.latestCode}
+          </p>
+        )}
+        <p>{PROOF_LIMITATION_TEXT}</p>
+        <p>
+          SMS যাচাইকরণ ছাড়া মোবাইল নম্বরের মালিকানা প্রমাণ করা যায় না।
+        </p>
       </footer>
     </main>
   );

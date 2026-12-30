@@ -210,12 +210,18 @@ export async function KhataDetailView({
             ? `মোবাইল: ${toBanglaDigits(khata.worker.phone)} · দৈনিক মজুরি: ${formatTakaAbs(khata.dailyRatePaisa)}`
             : `দৈনিক মজুরি: ${formatTakaAbs(khata.dailyRatePaisa)}`}
         </p>
-        <div className="mt-3">
+        <div className="mt-3 flex flex-wrap gap-2">
           <Link
             href={`/khatas/${khata.id}/statement`}
             className="inline-flex min-h-[48px] items-center border border-ink-soft px-4 text-sm font-medium text-ink hover:border-ink"
           >
             প্রিন্টযোগ্য বিবরণী দেখুন
+          </Link>
+          <Link
+            href={`/khatas/${khata.id}/share`}
+            className="inline-flex min-h-[48px] items-center border border-ink-soft px-4 text-sm font-medium text-ink hover:border-ink"
+          >
+            চেইন যাচাই ও শেয়ার লিংক
           </Link>
         </div>
       </div>

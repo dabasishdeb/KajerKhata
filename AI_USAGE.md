@@ -25,6 +25,16 @@ This file records AI assistance and team contributions for each phase.
 ## Phase 4: Disputes, Admin, Corrections, Recovery & Statement
 - **AI tool:** Google Antigravity (Gemini Helium)
 - **What AI produced:** Built `src/lib/phase4.ts`, `src/app/actions/phase4.ts`, `src/components/phase4-forms.tsx`, dispute & PIN dispute controls, correction request & approval workflow, admin resolution page (`/admin`), paginated audit log (`/admin/audit`), recovery redemption page (`/recover`), printable Bangla statement (`/khatas/[id]/statement`) with `@media print` styles, demo dispute/correction seeding, and unit tests.
+- **What the team did:** Installed the Vercel plugin to enable automated deployment and approved proceeding.
+
+## Phase 4B, Security Headers & Vercel Deployment
+- **AI tool:** Google Antigravity (Gemini Helium)
+- **What AI produced:** Built `src/lib/proof.ts`, `src/app/actions/proof.ts`, `src/components/proof-components.tsx`, `/khatas/[id]/share`, public `/s/[token]` verification page with QR code (`qrcode`), chain code on printable statement, security headers in `next.config.ts`, Next.js 16 prerender fix (`connection()` in `session-cookie.ts`), `vercel.json` (`sin1`), unit & DB tests, and deployed live to `https://kajerkhata.vercel.app`.
+- **What the team did:** (To be filled in by the team.)
+
+## Phase 7: Documentation
+- **AI tool:** Google Antigravity (Gemini Helium)
+- **What AI produced:** Finalized `/docs` and `README.md` with SDG 8.8 context, setup steps, demo logins & walkthrough, library versions, AI disclosure, and limitations.
 - **What the team did:** (To be filled in by the team.)
 
 ## Earlier Planning

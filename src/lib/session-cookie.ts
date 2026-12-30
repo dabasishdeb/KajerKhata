@@ -1,5 +1,6 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import type { Role } from "@prisma/client";
 import { prisma } from "./db";
 import { getSessionUser, homePathForRole, type SessionUser } from "./auth";
@@ -44,6 +45,8 @@ export async function getClientIp(): Promise<string> {
 
 export async function getCurrentUser(): Promise<SessionUser | null> {
   const token = await getRawSessionToken();
+  if (!token) return null;
+  await connection();
   return getSessionUser(prisma, token, new Date());
 }
 
