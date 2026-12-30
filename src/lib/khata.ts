@@ -730,27 +730,32 @@ export async function verifyWorkerPinOrLock(
 
   const ok = await verifyPin(params.pin, worker.pinHash);
   if (!ok) {
-    const nextAttempts = worker.pinFailedAttempts + 1;
-    const locked = nextAttempts >= PIN_MAX_ATTEMPTS;
-
-    await db.$transaction(async (tx) => {
-      await tx.user.update({
+    const { nextAttempts, locked } = await db.$transaction(async (tx) => {
+      const bumped = await tx.user.update({
         where: { id: worker.id },
-        data: {
-          pinFailedAttempts: nextAttempts,
-          pinLockedUntil: locked ? PIN_LOCK_SENTINEL : null,
-        },
+        data: { pinFailedAttempts: { increment: 1 } },
+        select: { pinFailedAttempts: true },
       });
+      const isNowLocked = bumped.pinFailedAttempts >= PIN_MAX_ATTEMPTS;
+
+      if (isNowLocked) {
+        await tx.user.update({
+          where: { id: worker.id },
+          data: { pinLockedUntil: PIN_LOCK_SENTINEL },
+        });
+      }
 
       await appendKhataAudit(tx, {
         khataId: params.khataId,
         actorId: params.actorId,
-        action: locked ? "WORKER_PIN_LOCKED" : "WORKER_PIN_FAILED",
+        action: isNowLocked ? "WORKER_PIN_LOCKED" : "WORKER_PIN_FAILED",
         entityType: "User",
         entityId: worker.id,
-        payload: { failedAttempts: nextAttempts },
+        payload: { failedAttempts: bumped.pinFailedAttempts },
         now: params.now,
       });
+
+      return { nextAttempts: bumped.pinFailedAttempts, locked: isNowLocked };
     });
 
     if (locked) {

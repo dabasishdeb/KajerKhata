@@ -348,6 +348,12 @@ export function ResolveCorrectionForm({ requestId }: { requestId: string }) {
   );
 }
 
+const ROLE_BN: Record<string, string> = {
+  EMPLOYER: "মালিক",
+  WORKER: "শ্রমিক",
+  ADMIN: "অ্যাডমিন",
+};
+
 export function IssueRecoveryForm({
   users,
   disabled,
@@ -372,7 +378,7 @@ export function IssueRecoveryForm({
         >
           {users.map((u) => (
             <option key={u.id} value={u.id}>
-              {u.name} ({u.phone}) · {u.role}
+              {u.name} ({u.phone}) · {ROLE_BN[u.role] ?? u.role}
             </option>
           ))}
         </select>

@@ -7,6 +7,11 @@ import { formatBanglaDateTime } from "@/lib/format";
 import { requirePageUser } from "@/lib/session-cookie";
 
 const PAGE_SIZE = 30;
+const ROLE_BN: Record<string, string> = {
+  EMPLOYER: "মালিক",
+  WORKER: "শ্রমিক",
+  ADMIN: "অ্যাডমিন",
+};
 
 async function AuditContent({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
   const user = await requirePageUser(["ADMIN"]);
@@ -62,7 +67,8 @@ async function AuditContent({ searchParams }: { searchParams: Promise<{ page?: s
                 <p className="text-xs text-ink-soft">{formatBanglaDateTime(log.createdAt)}</p>
               </div>
               <p className="text-ink-soft">
-                করেছেন: {log.actor.name} ({log.actor.role}) · ধরন: {log.entityType}
+                করেছেন: {log.actor.name} ({ROLE_BN[log.actor.role] ?? log.actor.role}) · ধরন:{" "}
+                {log.entityType}
               </p>
               <p className="break-all font-mono text-[11px] text-ink-soft">
                 hash: {log.entryHash.slice(0, 16)}…

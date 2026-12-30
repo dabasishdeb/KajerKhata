@@ -45,6 +45,16 @@ const METHOD_TEXT = {
   EMPLOYER_PIN: "মালিকের ডিভাইসে PIN",
 } as const;
 
+function formatSignedAmount(paisa: number): string {
+  if (paisa < 0) return `সমন্বয় (কম): ${formatTakaAbs(paisa)}`;
+  return formatTakaAbs(paisa);
+}
+
+function paisaToPlainTaka(paisa: number): string {
+  if (paisa % 100 === 0) return String(paisa / 100);
+  return (paisa / 100).toFixed(2).replace(/0$/, "");
+}
+
 export async function KhataDetailView({
   user,
   khataId,
@@ -297,7 +307,7 @@ export async function KhataDetailView({
                 return (
                   <li key={wd.id} className="border-l-2 border-ink pl-3 text-sm">
                     <p className="font-semibold text-ink">
-                      {formatTakaAbs(wd.amountPaisa)} · {STATUS_TEXT[wd.status]}
+                      {formatSignedAmount(wd.amountPaisa)} · {STATUS_TEXT[wd.status]}
                     </p>
                     {wd.note && <p className="text-ink">{wd.note}</p>}
                     <p className="text-ink-soft">
@@ -363,7 +373,7 @@ export async function KhataDetailView({
                       {wd.isCorrection ? " (সংশোধন)" : ""}
                     </p>
                     <p className="text-lg font-bold text-ink">
-                      {formatTakaAbs(wd.amountPaisa)}
+                      {formatSignedAmount(wd.amountPaisa)}
                     </p>
                   </div>
                   {wd.note && <p className="text-sm text-ink">{wd.note}</p>}
@@ -428,7 +438,7 @@ export async function KhataDetailView({
                         khataId={khata.id}
                         targetType="WORK_DAY"
                         targetId={wd.id}
-                        originalAmountTaka={String(Math.round(wd.amountPaisa / 100))}
+                        originalAmountTaka={paisaToPlainTaka(wd.amountPaisa)}
                       />
                     </div>
                   )}
@@ -464,7 +474,7 @@ export async function KhataDetailView({
                       {pay.isCorrection ? " (সংশোধন)" : ""}
                     </p>
                     <p className="text-lg font-bold text-ink">
-                      {formatTakaAbs(pay.amountPaisa)}
+                      {formatSignedAmount(pay.amountPaisa)}
                     </p>
                   </div>
                   {pay.note && <p className="text-sm text-ink">{pay.note}</p>}
@@ -529,7 +539,7 @@ export async function KhataDetailView({
                         khataId={khata.id}
                         targetType="PAYMENT"
                         targetId={pay.id}
-                        originalAmountTaka={String(Math.round(pay.amountPaisa / 100))}
+                        originalAmountTaka={paisaToPlainTaka(pay.amountPaisa)}
                       />
                     </div>
                   )}
@@ -550,7 +560,7 @@ export async function KhataDetailView({
             </p>
             <UpdateDailyRateForm
               khataId={khata.id}
-              currentRateTaka={String(Math.round(khata.dailyRatePaisa / 100))}
+              currentRateTaka={paisaToPlainTaka(khata.dailyRatePaisa)}
             />
           </div>
 
