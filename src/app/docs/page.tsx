@@ -24,14 +24,19 @@ export default function DocsPage() {
       </section>
 
       <section className="khata-rule py-5">
-        <h2 className="text-lg font-semibold text-ink">এখন পর্যন্ত যা তৈরি হয়েছে (Phase 1 ও Phase 2)</h2>
+        <h2 className="text-lg font-semibold text-ink">এখন পর্যন্ত যা তৈরি হয়েছে (Phase 1–3)</h2>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-ink">
           <li>Next.js (App Router, TypeScript strict, Tailwind CSS) প্রকল্প কাঠামো</li>
-          <li>PostgreSQL (Neon) ও Prisma সম্পূর্ণ ডেটাবেস স্কিমা ও প্রথম মাইগ্রেশন</li>
+          <li>PostgreSQL (Neon) ও Prisma সম্পূর্ণ ডেটাবেস স্কিমা ও মাইগ্রেশন (একই দিনে একটি সক্রিয় হাজিরা সীমাবদ্ধতাসহ)</li>
           <li>ডিজাইন টোকেন ও Hind Siliguri বাংলা ফন্ট</li>
           <li>মালিক রেজিস্ট্রেশন, লগইন, লগআউট ও PostgreSQL-ভিত্তিক সেশন</li>
-          <li>শ্রমিক অ্যাক্টিভেশন কোড দিয়ে পাসওয়ার্ড ও PIN সেট এবং পরিবর্তন (ডেমো অ্যাকাউন্টে নিষিদ্ধ)</li>
+          <li>শ্রমিক অ্যাক্টিভেশন কোড, কোড পুনরায় দেওয়া ও দ্বিতীয় মালিকের সাথে সম্মতিভিত্তিক লিংক</li>
+          <li>পাসওয়ার্ড ও PIN সেট/পরিবর্তন (ডেমো অ্যাকাউন্টে নিষিদ্ধ)</li>
           <li>রোল-ভিত্তিক রাউট সুরক্ষা (`/employer`, `/worker`, `/admin`, `/settings`)</li>
+          <li>হাজিরা ও পরিশোধ যোগ, উভয় পক্ষের নিশ্চিতকরণ (নিজ ডিভাইস ও মালিকের ডিভাইসে PIN দিয়ে ৫ বারে লকসহ) ও নিজ পেন্ডিং রেকর্ড বাতিল</li>
+          <li>পাওনা ও অপেক্ষমাণ হিসাব আলাদা প্রদর্শন (ঋণাত্মক ব্যালেন্স `অগ্রিম` হিসেবে)</li>
+          <li>মালিক ও শ্রমিকের দুটি সিল মার্ক, শ্রমিকের হোম পাতা ও মাসের হাজিরা গ্রিড</li>
+          <li>প্রতিটি খাতার জন্য SHA-256 হ্যাশ চেইনসহ অডিট লগ</li>
           <li>PostgreSQL-ভিত্তিক রেট লিমিটিং ও CLI অ্যাডমিন তৈরির কমান্ড (`npm run admin:create`)</li>
           <li>ডেমো অ্যাকাউন্ট seed ও reset স্ক্রিপ্ট (`npm run demo:seed`, `npm run demo:reset`)</li>
         </ul>

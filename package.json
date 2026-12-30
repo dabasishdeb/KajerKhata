@@ -9,8 +9,8 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "check:real": "node scripts/check-real.mjs",
-    "test": "vitest run tests/auth.unit.test.ts",
-    "test:db": "vitest run tests/auth.db.test.ts",
+    "test": "vitest run tests/auth.unit.test.ts tests/khata.unit.test.ts",
+    "test:db": "vitest run tests/auth.db.test.ts tests/khata.db.test.ts",
     "admin:create": "tsx scripts/create-admin.ts",
     "demo:seed": "tsx scripts/seed-demo.ts",
     "demo:reset": "tsx scripts/reset-demo.ts"

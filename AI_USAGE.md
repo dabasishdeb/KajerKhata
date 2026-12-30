@@ -15,6 +15,11 @@ This file records AI assistance and team contributions for each phase.
 ## Phase 2: Auth and Roles
 - **AI tool:** Google Antigravity (Gemini Helium)
 - **What AI produced:** Built `src/lib/{digits,errors,crypto,rate-limit,validation,auth,session-cookie,demo}.ts`, server actions (`src/app/actions/auth.ts`), UI pages (`/login`, `/register`, `/activate`, `/settings`, `/employer`, `/worker`, `/admin`), CLI scripts (`create-admin.ts`, `seed-demo.ts`, `reset-demo.ts`), and Vitest permission/auth tests.
+- **What the team did:** Approved proceeding to Phase 3.
+
+## Phase 3: Core Ledger
+- **AI tool:** Google Antigravity (Gemini Helium)
+- **What AI produced:** Built `src/lib/{format,ledger-math,audit-chain,khata}.ts`, partial unique index migration for `WorkDay`, server actions (`src/app/actions/khata.ts`), two-mark stamp components (`src/components/two-marks.tsx`), month হাজিরা grid (`src/components/month-grid.tsx`), ledger forms (`src/components/khata-forms.tsx`), shared khata detail view, worker home, employer dashboard, and unit/DB tests including the worked balance example.
 - **What the team did:** (To be filled in by the team.)
 
 ## Earlier Planning

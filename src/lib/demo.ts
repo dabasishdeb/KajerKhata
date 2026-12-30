@@ -1,5 +1,7 @@
 import type { PrismaClient, Role } from "@prisma/client";
+import type { SessionUser } from "./auth";
 import { computeAuditHash, hashPassword, hashPin } from "./crypto";
+import { cancelRecord, confirmRecord, createPayment, createWorkDay } from "./khata";
 
 export const DEMO_PASSWORD = "DemoUser#2026";
 export const DEMO_WORKER_PIN = "2468";
@@ -20,16 +22,29 @@ export const DEMO_ACCOUNTS: readonly DemoAccountSpec[] = [
   { name: "রফিকুল ইসলাম (ডেমো)", phone: "01700000014", role: "WORKER" },
 ];
 
+function asDemoSession(user: { id: string; name: string; phone: string; role: Role }): SessionUser {
+  return {
+    id: user.id,
+    name: user.name,
+    phone: user.phone,
+    role: user.role,
+    isDemo: true,
+    hasPin: user.role === "WORKER",
+    isPinLocked: false,
+    pinLockedUntil: null,
+  };
+}
+
 export async function seedDemoAccounts(db: PrismaClient, now = new Date()): Promise<void> {
   const passwordHash = await hashPassword(DEMO_PASSWORD);
   const pinHash = await hashPin(DEMO_WORKER_PIN);
 
-  const usersByPhone = new Map<string, { id: string; role: Role }>();
+  const usersByPhone = new Map<string, { id: string; name: string; phone: string; role: Role }>();
 
   for (const spec of DEMO_ACCOUNTS) {
     const existing = await db.user.findUnique({
       where: { phone: spec.phone },
-      select: { id: true, role: true, isDemo: true },
+      select: { id: true, name: true, phone: true, role: true, isDemo: true },
     });
 
     if (existing) {
@@ -38,7 +53,12 @@ export async function seedDemoAccounts(db: PrismaClient, now = new Date()): Prom
           `Safety stop: phone ${spec.phone} belongs to a real (non-demo) account.`,
         );
       }
-      usersByPhone.set(spec.phone, { id: existing.id, role: existing.role });
+      usersByPhone.set(spec.phone, {
+        id: existing.id,
+        name: existing.name,
+        phone: existing.phone,
+        role: existing.role,
+      });
       continue;
     }
 
@@ -53,7 +73,7 @@ export async function seedDemoAccounts(db: PrismaClient, now = new Date()): Prom
         isActive: true,
         createdAt: now,
       },
-      select: { id: true, role: true },
+      select: { id: true, name: true, phone: true, role: true },
     });
 
     const payloadJson = JSON.stringify({ role: created.role, demoSeed: true });
@@ -83,7 +103,6 @@ export async function seedDemoAccounts(db: PrismaClient, now = new Date()): Prom
     usersByPhone.set(spec.phone, created);
   }
 
-  // Create base demo khatas so employers and workers see their own isolated areas
   const emp1 = usersByPhone.get("01700000002")!;
   const emp2 = usersByPhone.get("01700000003")!;
   const w1 = usersByPhone.get("01700000011")!;
@@ -98,8 +117,9 @@ export async function seedDemoAccounts(db: PrismaClient, now = new Date()): Prom
     { employerId: emp2.id, workerId: w4.id, dailyRatePaisa: 65000 },
   ];
 
+  const khatas = [];
   for (const ks of khataSpecs) {
-    await db.khata.upsert({
+    const k = await db.khata.upsert({
       where: {
         employerId_workerId: {
           employerId: ks.employerId,
@@ -116,6 +136,92 @@ export async function seedDemoAccounts(db: PrismaClient, now = new Date()): Prom
       },
       update: {},
     });
+    khatas.push(k);
+  }
+
+  // Seed realistic ledger entries through real lib/ functions so audit rows & hash chain are genuine
+  const k1 = khatas[0];
+  const existingWorkDays = await db.workDay.count({ where: { khataId: k1.id } });
+  if (existingWorkDays === 0) {
+    const emp1Actor = asDemoSession(emp1);
+    const w1Actor = asDemoSession(w1);
+    const step = (mins: number) => new Date(now.getTime() + mins * 60_000);
+
+    // 3 confirmed work days (৳600 each = ৳1,800)
+    const d1 = await createWorkDay(
+      db,
+      emp1Actor,
+      { khataId: k1.id, workDate: "2026-12-26", note: "মাটি কাটার কাজ" },
+      step(1),
+    );
+    await confirmRecord(
+      db,
+      w1Actor,
+      { khataId: k1.id, recordType: "WORK_DAY", recordId: d1.id },
+      step(2),
+    );
+
+    const d2 = await createWorkDay(
+      db,
+      emp1Actor,
+      { khataId: k1.id, workDate: "2026-12-27", note: "ইট তোলার কাজ" },
+      step(3),
+    );
+    await confirmRecord(
+      db,
+      w1Actor,
+      { khataId: k1.id, recordType: "WORK_DAY", recordId: d2.id },
+      step(4),
+    );
+
+    const d3 = await createWorkDay(
+      db,
+      w1Actor,
+      { khataId: k1.id, workDate: "2026-12-28", note: "ঢালাই সহায়তা" },
+      step(5),
+    );
+    await confirmRecord(
+      db,
+      emp1Actor,
+      { khataId: k1.id, recordType: "WORK_DAY", recordId: d3.id },
+      step(6),
+    );
+
+    // 1 pending work day created by employer (waiting for worker confirmation)
+    await createWorkDay(
+      db,
+      emp1Actor,
+      { khataId: k1.id, workDate: "2026-12-29", note: "বালু সরানোর কাজ" },
+      step(7),
+    );
+
+    // 1 cancelled work day
+    const dCancel = await createWorkDay(
+      db,
+      emp1Actor,
+      { khataId: k1.id, workDate: "2026-12-25", note: "ভুল তারিখে লেখা" },
+      step(8),
+    );
+    await cancelRecord(
+      db,
+      emp1Actor,
+      { khataId: k1.id, recordType: "WORK_DAY", recordId: dCancel.id },
+      step(9),
+    );
+
+    // 1 confirmed payment of ৳1,000 -> balance ৳800, pending ৳600
+    const p1 = await createPayment(
+      db,
+      emp1Actor,
+      { khataId: k1.id, paymentDate: "2026-12-28", amount: "1000", note: "নগদ পরিশোধ" },
+      step(10),
+    );
+    await confirmRecord(
+      db,
+      w1Actor,
+      { khataId: k1.id, recordType: "PAYMENT", recordId: p1.id },
+      step(11),
+    );
   }
 }
 
